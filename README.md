@@ -2,7 +2,7 @@
 
 <p align="center">
   <b>Git-native quality gates for AI-written code.</b><br/>
-  Define your team's Definition of Done once — enforce it inside every coding agent,<br/>and stamp each change with a verifiable receipt.
+  Define your team's software lifecycle once, in plain English — enforce it inside every coding agent,<br/>and stamp each change with a verifiable receipt.
 </p>
 
 <p align="center">
@@ -13,21 +13,58 @@
 
 > **A hallmark** _(n.)_ — the stamp an assay office strikes into gold to certify it meets the standard. Since 1300, proof that something was tested and passed.
 
-Agents made *writing* code cheap and made *trusting* it expensive. PR queues fill with changes that compile and look plausible; reviewers become the first human to ever read them. The bottleneck was never generation — it's **verification**, and every team is rebuilding it by hand: one dev's `CLAUDE.md`, another's `.cursor/rules`, a Slack thread about "our definition of done."
+## The big picture
 
-Hallmark is not another agent. It's the **standard** your agents work to, and the **proof** each change met it. Humans stay the orchestrators; the machine earns the stamp.
+Software teams got a 10× code generator overnight — and no shared way to say what "good" means, or to prove a change met it. Every developer writes their own `CLAUDE.md`. Every agent follows different rules. Reviewers drown in plausible-looking AI diffs. Managers can't see any of it. The bottleneck stopped being *writing* code and became **trusting** it.
+
+The SDLC gave teams a shared language for shipping software when humans wrote the code. **Hallmark is that shared language for when agents write it** — one policy that governs whatever coding agent each developer uses, enforces your Definition of Done as gates, and stamps every change with proof. Humans stay the orchestrators; the machine earns the stamp.
+
+### The gap we're filling
+
+```mermaid
+quadrantChart
+    title The agentic-dev tooling landscape — and the empty corner
+    x-axis "Build new apps" --> "Govern the agents you use"
+    y-axis "Single dev / flat rules" --> "Team lifecycle + proof"
+    quadrant-1 "Hallmark (the gap)"
+    quadrant-2 "Observe only"
+    quadrant-3 "App builders"
+    quadrant-4 "Rules / locked"
+    "Flowise, Langflow, Dify": [0.2, 0.16]
+    "n8n, CrewAI": [0.32, 0.30]
+    "DX, Faros, Jellyfish": [0.24, 0.8]
+    "AGENTS.md, Ruler": [0.7, 0.22]
+    "GitHub Agent HQ": [0.82, 0.52]
+    "Hallmark": [0.8, 0.85]
+```
+
+Everyone else builds apps, syncs flat rule-files, or just observes usage. **Nobody lets a team define its lifecycle once and have it govern the coding agents developers already use** — cross-tool, enforced, with proof. That empty top-right corner is Hallmark.
+
+### One standard, five layers
+
+```mermaid
+flowchart TB
+    A["AUTHOR — define in plain-English &amp; BDD, visual flow (EM, Dev, QA)"]:::next
+    P["POLICY — one spec: stages, gates, cost, context"]:::done
+    E["ENFORCE — compile into every coding agent, on any stack"]:::done
+    R["PROVE — tamper-evident receipt per change"]:::done
+    S["SEE — dashboard: adoption, pass-rates, cost, tracing"]:::next
+    A --> P --> E --> R --> S
+    classDef done fill:#0F6E56,color:#ffffff,stroke:#0F6E56;
+    classDef next fill:#eeeeee,color:#333333,stroke:#999999,stroke-dasharray:5;
+```
+
+**Policy → Enforce → Prove ship today.** The Author layer (a visual + BDD editor) and the See layer (a receipts dashboard for managers) are next — and both stand on the engine that already works: the visual editor compiles *down* to the same `hallmark.yml`, and the dashboard aggregates the receipts `check` already produces.
 
 ## How it works
 
 ```
   Define ──▶ Compile ──▶ Build ──▶ Gate ──▶ Receipt
- policy      into every   dev works  cross-model  proof on
- (one file)  coding agent  as normal  + cost      the PR
+ policy      into every   dev works  stage       proof on
+ (one file)  coding agent  as normal  gates       the change
      ▲                                              │
      └──────────── every change runs the loop ◀─────┘
 ```
-
-You write one `hallmark.yml`. Hallmark compiles it into the config files your agents already read (so they start each session knowing the rules), then verifies finished work against it and issues a receipt. `No receipt, no merge.`
 
 ## Quickstart
 
@@ -35,10 +72,10 @@ You write one `hallmark.yml`. Hallmark compiles it into the config files your ag
 npm i -g hallmark-ci
 
 hallmark init        # create hallmark.yml
-# …edit it: set your build/test commands and your rules…
+# …describe your build/test/review stages in plain English…
 
 hallmark compile     # write the policy into AGENTS.md, CLAUDE.md, .cursor/rules …
-hallmark check       # run the gates on your current change → get a receipt
+hallmark check       # run the lifecycle on your change → get a receipt
 ```
 
 Your `hallmark.yml` describes the lifecycle in plain English — any stack:
@@ -58,7 +95,7 @@ stages:
         review: true                       # an independent model, or a human
 ```
 
-`hallmark check` runs it and issues a receipt (a docs-only change, so the scoped gate skips):
+`hallmark check` runs it and issues a receipt (a docs-only change here, so the scoped gate skips):
 
 ```
 Hallmark · acme-payments · policy v2
@@ -78,7 +115,7 @@ Hallmark · acme-payments · policy v2
   integrity 9f2a1c4e7b3d8a01…  ·  2 file(s)
 ```
 
-Wire a coding-agent CLI as an independent reviewer and the `HUMAN` items grade themselves — optionally with a **different model** than the author used, for a real cross-model pass. See [`scripts/review.example.sh`](scripts/review.example.sh).
+Wire a coding-agent CLI as an independent reviewer and the `HUMAN` gate grades itself — optionally with a **different model** than the author used, for a real cross-model pass. See [`scripts/review.example.sh`](scripts/review.example.sh).
 
 ## What it is / what it isn't
 
@@ -91,9 +128,9 @@ Wire a coding-agent CLI as an independent reviewer and the `HUMAN` items grade t
 
 Hallmark is **dev-first**: the receipt protects *you* ("proof my change cleared the bar"), and the compiled config saves *you* from re-explaining conventions every session. Team consistency is a byproduct of a tool developers actually want — never surveillance.
 
-## Supported agents
+## Supported agents & stacks
 
-Compiles to **AGENTS.md** (the cross-tool standard), **CLAUDE.md**, **`.cursor/rules`**, and **`.github/copilot-instructions.md`** today. Windsurf, Gemini CLI, Cline, and opencode emitters are good first PRs — see [CONTRIBUTING](CONTRIBUTING.md).
+Compiles to **AGENTS.md** (the cross-tool standard), **CLAUDE.md**, **`.cursor/rules`**, and **`.github/copilot-instructions.md`**. Gates are ordinary shell commands, so any stack works — `pytest`, `go test`, `mvn verify`, `cargo test`, `./gradlew check`. Windsurf, Gemini CLI, and Cline emitters are good first PRs — see [CONTRIBUTING](CONTRIBUTING.md).
 
 ## In CI
 
@@ -103,17 +140,24 @@ Compiles to **AGENTS.md** (the cross-tool standard), **CLAUDE.md**, **`.cursor/r
 
 Exits non-zero unless the change earns a passing stamp — one line to gate a merge. Full workflow in [`.github/workflows/hallmark.yml`](.github/workflows/hallmark.yml).
 
+## Status — what's built
+
+**Shipped (v0.1 · policy v2):**
+- `hallmark init | compile | check` CLI — TypeScript, ESM, one runtime dependency
+- Lifecycle **stages** with plain-English gates: `verify` (command) · `review` (model/human) · `manual` (sign-off)
+- **Path-scoped gates** — heavy checks fire only when relevant files change
+- Compiles into **AGENTS.md · CLAUDE.md · .cursor/rules** (Copilot optional)
+- **Receipts** — tamper-evident proof per change, stage-grouped output, CI-gating exit codes
+- Pluggable **cross-model reviewer** protocol
+- GitHub Actions workflow · dogfoods its own `hallmark.yml`
+
+**Next:** the Author layer (visual + BDD editor), the See layer (receipts → team dashboard), more emitters, and signed receipts. Full detail in [docs/ROADMAP.md](docs/ROADMAP.md).
+
 ## Docs
 
 - [**Manifesto**](docs/MANIFESTO.md) — why the pipeline became a loop, and what a hallmark is
 - [**Spec**](docs/SPEC.md) — the `hallmark.yml` schema, the reviewer protocol, and the receipt format
-
-## Roadmap
-
-- **v0 — the gate** *(here)*: policy → compile → check → receipt, cross-tool, CLI-first.
-- **v1 — the standard**: `hallmark.yml` as a portable format for team engineering standards; more emitters; signed receipts.
-- **v2 — the trust primitive**: "Verified by Hallmark" attestations on PRs; a receipt store; a read-only team view.
-- **v3 — the layer everyone bolts onto**: a gate-template marketplace (security, a11y, perf) and a neutral cross-tool governance plane.
+- [**Roadmap**](docs/ROADMAP.md) — what's shipped and where this is going
 
 ## License
 
