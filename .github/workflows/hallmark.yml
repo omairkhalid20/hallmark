@@ -1,0 +1,27 @@
+name: hallmark
+
+on:
+  pull_request:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm run build
+      - name: Run Hallmark gates
+        # Fails the check (and blocks the merge) unless the change earns a receipt.
+        run: node dist/cli.js check --base "origin/${{ github.base_ref }}"
+      - name: Upload receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hallmark-receipt
+          path: .hallmark/receipts/
+          if-no-files-found: ignore

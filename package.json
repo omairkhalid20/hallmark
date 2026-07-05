@@ -1,0 +1,55 @@
+{
+  "name": "hallmark-ci",
+  "version": "0.1.0",
+  "description": "Git-native quality gates for AI-written code. Define your team's Definition of Done once; enforce it inside every coding agent and stamp each change with a verifiable receipt.",
+  "type": "module",
+  "bin": {
+    "hallmark": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup src/cli.ts --format esm --clean --dts",
+    "dev": "tsx src/cli.ts",
+    "check": "tsx src/cli.ts check",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.mjs\""
+  },
+  "keywords": [
+    "ai",
+    "agentic",
+    "claude-code",
+    "cursor",
+    "codex",
+    "copilot",
+    "code-review",
+    "definition-of-done",
+    "quality-gates",
+    "sdlc",
+    "governance",
+    "llm",
+    "agents-md"
+  ],
+  "author": "Umair Khalid <omairkhalid20@gmail.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/omairkhalid20/hallmark",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/omairkhalid20/hallmark.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "yaml": "^2.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsup": "^8.3.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

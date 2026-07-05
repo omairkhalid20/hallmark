@@ -1,0 +1,67 @@
+# Hallmark's own policy — we dogfood the tool on itself.
+# Docs: ./docs/SPEC.md
+version: 1
+team: hallmark
+
+principles:
+  - Humans are the orchestrators. Agents draft; people decide and own the merge.
+  - Every change ships with a receipt. No receipt, no merge.
+  - Lightweight by default. A one-line fix must not trigger a ceremony.
+
+conventions:
+  - TypeScript, ESM, Node >= 20. No default exports.
+  - Keep runtime dependencies near zero. Prefer the standard library.
+  - Public functions carry a one-line intent comment; names say what, comments say why.
+
+dod:
+  - id: typechecks
+    description: The project type-checks with no errors.
+    check: npm run typecheck
+
+  - id: tests
+    description: Tests pass.
+    check: npm test
+
+  - id: no-secrets
+    description: No API keys, tokens, or passwords are introduced.
+    check: node scripts/no-secrets.mjs
+
+  # Semantic items are `warn` until a reviewer is wired (see `review.command` below);
+  # set a reviewer and change these to the default `block` to enforce them.
+  - id: intent-clear
+    description: The change matches the stated task and is easy to review.
+    review: true
+    severity: warn
+
+  - id: no-slop
+    description: No dead code, no unrelated churn, no hallucinated or non-existent APIs.
+    review: true
+    severity: warn
+
+  - id: docs-updated
+    description: User-facing behavior changes are reflected in the README or docs.
+    review: true
+    severity: warn
+
+review:
+  enabled: true
+  # Wire any coding-agent CLI as an independent reviewer for `review: true` items.
+  # It receives {item, diff, model} as JSON on stdin and returns {verdict, detail} as JSON.
+  # Leave unset and Hallmark holds review items for human sign-off (safe default).
+  # command: ./scripts/review.example.sh
+  # model: cross   # optional: review with a different model than the author used
+
+cost:
+  max_usd_per_change: 5.00
+  max_tokens_per_change: 400000
+
+context:
+  include:
+    - docs/conventions.md
+  mcp: []
+
+compile:
+  agents_md: true   # AGENTS.md  (the cross-tool standard)
+  claude: true      # CLAUDE.md
+  cursor: true      # .cursor/rules/hallmark.mdc
+  copilot: false    # .github/copilot-instructions.md

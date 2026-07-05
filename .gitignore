@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+
+# Local receipt cache — teams choose whether to commit these.
+.hallmark/receipts/
