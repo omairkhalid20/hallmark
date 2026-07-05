@@ -5,7 +5,7 @@ above and below the engine stands on it — the visual editor compiles *down* to
 `hallmark.yml`, and the dashboard aggregates the receipts `check` already produces.
 
 ```
-AUTHOR   define in plain-English / BDD, visual flow   ← next
+AUTHOR   visual editor (Hallmark Studio)              ✔ v1 shipped
 POLICY   one spec: stages, gates, cost, context       ✔ shipped
 ENFORCE  compile into every coding agent, any stack   ✔ shipped
 PROVE    tamper-evident receipt per change            ✔ shipped
@@ -25,15 +25,15 @@ SEE      dashboard: adoption, pass-rates, cost        ← next
 - **Receipts** — tamper-evident (`integrity_sha256`), stage-grouped output, `receipt/0.2` schema. `check` exits non-zero unless a change earns a passing stamp, so one line gates CI.
 - **Cross-model reviewer protocol** — wire any coding-agent CLI as a reviewer; point it at a different model for an independent pass.
 - **Any stack** — gates are shell commands (`pytest`, `go test`, `mvn verify`, …).
+- **Hallmark Studio** (`hallmark studio`) — a local, zero-dependency visual editor: a stage/gate board, a stack-aware gate library, intent-based authoring ("Automatically / By a reviewer / By a person"), a "test this gate" dry-run, a live in-browser receipt, and one-step Save & sync. Reads and writes the same `hallmark.yml`.
 - **Dogfooded** — Hallmark enforces its own `hallmark.yml`; CI runs `hallmark check` on every PR.
 - **Back-compat** — v1 flat `dod` policies still work.
 
 ## Next
 
-### Author layer — a visual + BDD editor
-A local editor where an EM, developer, or QA composes the lifecycle with buttons and
-plain-English / Gherkin-style specs, sees the stage flow, and saves straight to
-`hallmark.yml`. The engine already exists; this is a face on top of it.
+### Author layer — richer authoring in Studio
+Studio v1 ships. Next: Gherkin/BDD-style gate authoring, drag-to-reorder with full
+keyboard support, and inline validation as you type — building on the board that exists.
 
 ### See layer — a receipts dashboard
 Aggregate receipts across repos and teams into adoption, pass-rate, cost, and tracing

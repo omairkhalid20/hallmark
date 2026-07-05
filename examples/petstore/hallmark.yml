@@ -1,0 +1,51 @@
+# Example policy for a small service — open it with `hallmark studio`.
+version: 2
+team: petstore
+
+principles:
+  - Humans orchestrate; agents draft.
+  - Every change ships with a receipt.
+
+conventions:
+  - TypeScript service. REST endpoints under src/api. Tests colocated with code.
+
+stages:
+  - id: build
+    when: on every change
+    gates:
+      - rule: The project type-checks
+        verify: npm run typecheck
+
+  - id: test
+    when: before merge
+    gates:
+      - rule: Unit tests pass
+        verify: npm test
+      - rule: Lint is clean
+        verify: npm run lint
+        severity: warn
+
+  - id: review
+    when: before merge
+    gates:
+      - rule: An independent model reviews the change against our conventions
+        review: true
+        severity: warn
+      - rule: Payment and checkout changes get a security review
+        given: the change touches billing or checkout
+        paths: ["src/api/checkout/**", "src/billing/**"]
+        review: true
+
+  - id: deploy
+    when: on merge to main
+    gates:
+      - rule: A human approved the release
+        manual: true
+
+cost:
+  max_usd_per_change: 4.00
+
+compile:
+  agents_md: true
+  claude: true
+  cursor: true

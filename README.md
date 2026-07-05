@@ -76,6 +76,8 @@ hallmark init        # create hallmark.yml
 
 hallmark compile     # write the policy into AGENTS.md, CLAUDE.md, .cursor/rules …
 hallmark check       # run the lifecycle on your change → get a receipt
+
+hallmark studio      # prefer clicking? open the visual editor
 ```
 
 Your `hallmark.yml` describes the lifecycle in plain English — any stack:
@@ -117,6 +119,18 @@ Hallmark · acme-payments · policy v2
 
 Wire a coding-agent CLI as an independent reviewer and the `HUMAN` gate grades itself — optionally with a **different model** than the author used, for a real cross-model pass. See [`scripts/review.example.sh`](scripts/review.example.sh).
 
+## Visual editor
+
+Don't want to hand-write YAML? Run `hallmark studio` — a **local, zero-dependency web app** (no cloud, no login, no build step) that reads and writes your `hallmark.yml`:
+
+- A **pipeline board** — stages as lanes, gates as cards you add from a **library** of ready-made checks (auto-detected for your stack).
+- Gates authored by **intent**, not jargon: *"How is this checked? → Automatically / By a reviewer / By a person."*
+- **Test this gate** — dry-run a command and watch it go green/red before you commit to it.
+- **Run check** — see a live, stage-grouped **receipt** right in the browser.
+- **Save & sync** writes `hallmark.yml` and your agent config in one step; a live panel previews the exact file.
+
+It's the approachable front door for an EM, developer, or QA — everything compiles down to the same file the CLI runs.
+
 ## What it is / what it isn't
 
 | ✅ Hallmark is | ❌ Hallmark is not |
@@ -143,7 +157,8 @@ Exits non-zero unless the change earns a passing stamp — one line to gate a me
 ## Status — what's built
 
 **Shipped (v0.1 · policy v2):**
-- `hallmark init | compile | check` CLI — TypeScript, ESM, one runtime dependency
+- `hallmark init | compile | check | studio` CLI — TypeScript, ESM, one runtime dependency
+- **Hallmark Studio** — a local visual editor (`hallmark studio`): stage board, gate library, "test this gate," and a live in-browser receipt
 - Lifecycle **stages** with plain-English gates: `verify` (command) · `review` (model/human) · `manual` (sign-off)
 - **Path-scoped gates** — heavy checks fire only when relevant files change
 - Compiles into **AGENTS.md · CLAUDE.md · .cursor/rules** (Copilot optional)
@@ -151,7 +166,7 @@ Exits non-zero unless the change earns a passing stamp — one line to gate a me
 - Pluggable **cross-model reviewer** protocol
 - GitHub Actions workflow · dogfoods its own `hallmark.yml`
 
-**Next:** the Author layer (visual + BDD editor), the See layer (receipts → team dashboard), more emitters, and signed receipts. Full detail in [docs/ROADMAP.md](docs/ROADMAP.md).
+**Next:** the See layer (receipts → team dashboard), BDD/Gherkin authoring inside Studio, more emitters, and signed receipts. Full detail in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Docs
 

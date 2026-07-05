@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "hallmark-studio",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["dist/cli.js", "studio", "--no-open", "--port", "4611"],
+      "port": 4611
+    }
+  ]
+}

@@ -161,6 +161,7 @@ Only `block` gates decide the overall verdict (`warn` and `skipped` never block)
 | Command | What it does |
 |---|---|
 | `hallmark init` | Write a starter `hallmark.yml`. |
+| `hallmark studio` | Open the local visual editor (`--port`, `--dir`, `--no-open`). |
 | `hallmark compile` | Write the policy into AGENTS.md / CLAUDE.md / `.cursor/rules` / Copilot. |
 | `hallmark check` | Run the lifecycle on the current change and issue a receipt. |
 

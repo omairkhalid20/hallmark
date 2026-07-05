@@ -2,6 +2,7 @@
 import { runInit } from './commands/init';
 import { runCompile } from './commands/compile';
 import { runCheck } from './commands/check';
+import { runStudio } from './commands/studio';
 
 const VERSION = '0.1.0';
 
@@ -12,10 +13,16 @@ Usage: hallmark <command> [options]
 
 Commands:
   init       Create a hallmark.yml in this repo
+  studio     Open the visual editor for your lifecycle (local web app)
   compile    Write your policy into every coding agent (AGENTS.md, CLAUDE.md, .cursor/rules…)
   check      Run the gates on the current change and issue a receipt
   help       Show this help
   version    Show the version
+
+Options (studio):
+  --port <n>       Port to serve on (default: 4600)
+  --dir <path>     Project directory to edit (default: current)
+  --no-open        Don't open the browser automatically
 
 Options (check):
   --base <ref>     Diff against this git ref (default: HEAD)
@@ -32,6 +39,8 @@ async function main(): Promise<void> {
   switch (cmd) {
     case 'init':
       return runInit(rest);
+    case 'studio':
+      return runStudio(rest);
     case 'compile':
       return runCompile();
     case 'check':

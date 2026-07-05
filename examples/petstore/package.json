@@ -1,0 +1,12 @@
+{
+  "name": "petstore",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test",
+    "lint": "eslint ."
+  }
+}
