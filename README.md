@@ -41,22 +41,41 @@ hallmark compile     # write the policy into AGENTS.md, CLAUDE.md, .cursor/rules
 hallmark check       # run the gates on your current change → get a receipt
 ```
 
-`hallmark check` on a finished change:
+Your `hallmark.yml` describes the lifecycle in plain English — any stack:
+
+```yaml
+stages:
+  - id: test
+    when: before merge
+    gates:
+      - rule: Tests pass
+        verify: pytest -q                  # just a command — Python, Go, Java, anything
+  - id: review
+    when: before merge
+    gates:
+      - rule: Payments changes get a security review
+        paths: ["src/payments/**"]         # only runs when those files change
+        review: true                       # an independent model, or a human
+```
+
+`hallmark check` runs it and issues a receipt (a docs-only change, so the scoped gate skips):
 
 ```
-Hallmark · acme-payments · policy v1
-────────────────────────────────────────────────────
-  [PASS ] typechecks   —  The project type-checks with no errors.
-  [PASS ] tests        —  Tests pass.
-  [PASS ] no-secrets   —  No API keys, tokens, or passwords are introduced.
-  [HUMAN] intent-clear —  The change matches the task and is easy to review.
-          ↳ no reviewer configured — needs human sign-off
-  [PASS ] cost         —  Change stays within budget ($1.20/$5.00)
-────────────────────────────────────────────────────
+Hallmark · acme-payments · policy v2
+──────────────────────────────────────────────────────────
+  ▸ build
+    [PASS ] The project compiles
+  ▸ test
+    [PASS ] Tests pass
+  ▸ review
+    [SKIP ] Payments changes get a security review
+    [HUMAN] An independent model reviews the change
+            ↳ no reviewer configured — needs human sign-off
+  ▸ budget
+    [WARN ] Change stays within budget
+──────────────────────────────────────────────────────────
   HELD: needs human sign-off
-  integrity 9f2a1c4e7b3d8a01…  ·  3 file(s)
-
-Receipt: .hallmark/receipts/9f2a1c4e7b.json
+  integrity 9f2a1c4e7b3d8a01…  ·  2 file(s)
 ```
 
 Wire a coding-agent CLI as an independent reviewer and the `HUMAN` items grade themselves — optionally with a **different model** than the author used, for a real cross-model pass. See [`scripts/review.example.sh`](scripts/review.example.sh).
@@ -65,7 +84,7 @@ Wire a coding-agent CLI as an independent reviewer and the `HUMAN` items grade t
 
 | ✅ Hallmark is | ❌ Hallmark is not |
 |---|---|
-| One portable policy: DoD, review, cost cap, shared context | Another coding agent — it doesn't write code |
+| One portable policy: lifecycle stages, gates, cost cap, shared context | Another coding agent — it doesn't write code |
 | A compiler into AGENTS.md / CLAUDE.md / `.cursor/rules` / Copilot | A wrapper or proxy — it never holds your keys or your model |
 | Gates + tamper-evident receipts you can gate CI on | A project/task manager or an IDE |
 | Model- and tool-agnostic, file-native, MIT | A manager's dashboard that ranks developers |

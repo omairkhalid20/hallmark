@@ -1,11 +1,10 @@
 import { spawnSync } from 'node:child_process';
-import type { Policy, DodItem, GateResult, Verdict } from '../types';
+import type { Policy, NormGate, GateResult, Verdict } from '../types';
 
-// Grade a `review: true` item. If the team wired an external reviewer (any coding-agent
-// CLI), delegate to it; otherwise hold the item for a human — the safe default.
-export function runReviewer(policy: Policy, item: DodItem, diff: string): GateResult {
-  const severity = item.severity ?? 'block';
-  const base = { id: item.id, description: item.description, kind: 'review' as const, severity };
+// Grade a `review` gate. If the team wired a reviewer (any coding-agent CLI), delegate
+// to it; otherwise hold the gate for a human — the safe default (never a false pass).
+export function runReviewer(policy: Policy, gate: NormGate, diff: string): GateResult {
+  const base = { stage: gate.stage, id: gate.id, rule: gate.rule, kind: 'review' as const, severity: gate.severity };
 
   const cmd = policy.review?.command;
   if (!cmd || policy.review?.enabled === false) {
@@ -13,17 +12,12 @@ export function runReviewer(policy: Policy, item: DodItem, diff: string): GateRe
   }
 
   const payload = JSON.stringify({
-    item: { id: item.id, description: item.description },
+    gate: { id: gate.id, rule: gate.rule, given: gate.given },
     model: policy.review?.model,
     diff,
   });
 
-  const r = spawnSync(cmd, {
-    shell: true,
-    input: payload,
-    encoding: 'utf8',
-    maxBuffer: 32 * 1024 * 1024,
-  });
+  const r = spawnSync(cmd, { shell: true, input: payload, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
 
   if (r.status !== 0) {
     return { ...base, verdict: 'needs-human', detail: `reviewer exited ${r.status}: ${(r.stderr || '').trim().slice(0, 160)}` };
@@ -33,7 +27,7 @@ export function runReviewer(policy: Policy, item: DodItem, diff: string): GateRe
     const out = JSON.parse(r.stdout.trim()) as { verdict?: string; detail?: string };
     const verdict: Verdict =
       out.verdict === 'pass' ? 'pass'
-      : out.verdict === 'fail' ? (severity === 'warn' ? 'warn' : 'fail')
+      : out.verdict === 'fail' ? (gate.severity === 'warn' ? 'warn' : 'fail')
       : 'needs-human';
     return { ...base, verdict, detail: out.detail };
   } catch {

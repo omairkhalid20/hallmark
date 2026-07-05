@@ -3,9 +3,9 @@ import { resolve } from 'node:path';
 import { parseArgs } from '../core/args';
 import { POLICY_FILE } from '../core/policy';
 
-const TEMPLATE = `# Your team's Definition of Done, enforced inside every coding agent.
+const TEMPLATE = `# Your team's software lifecycle, in plain English, enforced in every coding agent.
 # Docs: https://github.com/omairkhalid20/hallmark
-version: 1
+version: 2
 team: your-team
 
 principles:
@@ -15,24 +15,30 @@ principles:
 conventions:
   - Describe your stack, style, and hard rules here so the agent starts informed.
 
-dod:
-  - id: builds
-    description: The project builds / type-checks.
-    check: echo "replace with your build or type-check command"
+# Stages run in order. Each gate is a rule + how it's verified:
+#   verify: <command>   a check that passes on exit 0
+#   review: true        an independent reviewer (model or human)
+#   manual: true        a human sign-off
+# Add \`paths: ["src/**"]\` to a gate to run it only when those files change.
+stages:
+  - id: build
+    when: on every change
+    gates:
+      - rule: The project builds
+        verify: echo "replace with your build command"
 
-  - id: tests
-    description: Tests pass.
-    check: echo "replace with your test command"
+  - id: test
+    when: before merge
+    gates:
+      - rule: Tests pass
+        verify: echo "replace with your test command"
 
-  - id: intent-clear
-    description: The change matches the task and is easy to review.
-    review: true
-
-review:
-  enabled: true
-  # Wire a coding-agent CLI to auto-grade review items; unset = hold for human sign-off.
-  # command: ./scripts/review.sh
-  # model: cross
+  - id: review
+    when: before merge
+    gates:
+      - rule: The change matches the task and is easy to review
+        review: true
+        severity: warn
 
 cost:
   max_usd_per_change: 5.00
@@ -56,7 +62,7 @@ export function runInit(argv: string[]): void {
 
   writeFileSync(target, TEMPLATE);
   console.log(`✔ Created ${POLICY_FILE}`);
-  console.log('  1. Edit it — set your build/test commands and your rules.');
+  console.log('  1. Edit it — describe your build/test/review stages in plain English.');
   console.log('  2. Run `hallmark compile` to write it into your coding agents.');
   console.log('  3. Run `hallmark check` when a change is done to earn a receipt.');
 }

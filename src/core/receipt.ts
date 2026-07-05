@@ -3,7 +3,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Policy, GateResult, Receipt, ChangeRef } from '../types';
 
-export const RECEIPT_VERSION = 'receipt/0.1';
+export const RECEIPT_VERSION = 'receipt/0.2';
 
 // Assemble the receipt and seal it with an integrity hash over its own body.
 export function buildReceipt(
@@ -12,6 +12,7 @@ export function buildReceipt(
   change: ChangeRef,
   cost?: Receipt['cost'],
 ): Receipt {
+  // Only blocking gates decide the verdict. warn and skipped never block.
   const blocking = results.filter((r) => r.severity === 'block');
   const verdict: Receipt['verdict'] =
     blocking.some((r) => r.verdict === 'fail') ? 'fail'

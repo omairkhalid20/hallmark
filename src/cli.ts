@@ -18,10 +18,11 @@ Commands:
   version    Show the version
 
 Options (check):
-  --base <ref>   Diff against this git ref (default: HEAD)
-  --staged       Check staged changes only
-  --cost <usd>   Report the change's spend for the cost gate
-  --json         Emit the receipt as JSON
+  --base <ref>     Diff against this git ref (default: HEAD)
+  --staged         Check staged changes only
+  --stage <id>     Run only one lifecycle stage (e.g. test)
+  --cost <usd>     Report the change's spend for the cost gate
+  --json           Emit the receipt as JSON
 
 Docs: https://github.com/omairkhalid20/hallmark`);
 }

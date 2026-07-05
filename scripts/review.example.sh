@@ -2,7 +2,7 @@
 # Example Hallmark reviewer — grades ONE Definition-of-Done item using a coding-agent CLI.
 #
 # Contract:
-#   stdin  : {"item": {"id","description"}, "diff": "...", "model": "..."}
+#   stdin  : {"gate": {"id","rule","given"}, "diff": "...", "model": "..."}
 #   stdout : {"verdict": "pass" | "fail" | "needs-human", "detail": "one sentence"}
 #
 # Wire it in hallmark.yml:
@@ -12,7 +12,7 @@
 set -euo pipefail
 
 payload="$(cat)"
-requirement="$(printf '%s' "$payload" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).item.description))')"
+requirement="$(printf '%s' "$payload" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).gate.rule))')"
 diff="$(printf '%s' "$payload" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).diff||""))')"
 
 prompt="You are a strict, independent code reviewer. Judge ONLY this requirement against the diff.

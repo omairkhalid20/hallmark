@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import type { Policy } from '../types';
+import type { Policy, NormGate } from '../types';
+import { normalize } from './policy';
 
 const START = '<!-- hallmark:start -->';
 const END = '<!-- hallmark:end -->';
@@ -24,19 +25,26 @@ export function policyToMarkdown(policy: Policy): string {
     out.push('');
   }
 
-  out.push('### Definition of Done');
-  out.push('Before you treat a change as complete, satisfy every item below. Hallmark verifies these and will not issue a receipt if a blocking item fails.');
-  out.push('');
-  for (const item of policy.dod) {
-    const how = item.check
-      ? `verified by \`${item.check}\``
-      : item.review
-        ? 'reviewed for intent & quality'
-        : 'manual attestation';
-    const sev = item.severity === 'warn' ? ' _(warn)_' : '';
-    out.push(`- **${item.id}** — ${item.description} (${how})${sev}`);
+  const stages = normalize(policy);
+  const legacy = stages.length === 1 && stages[0].id === 'done';
+
+  if (legacy) {
+    out.push('### Definition of Done');
+    out.push('Before you treat a change as complete, satisfy every gate below. Hallmark verifies these and will not issue a receipt if a blocking gate fails.');
+    out.push('');
+    for (const g of stages[0].gates) out.push(gateLine(g));
+    out.push('');
+  } else {
+    out.push('### Lifecycle');
+    out.push('Ship through these stages. Satisfy each gate before moving on — Hallmark verifies them and will not issue a receipt if a blocking gate fails.');
+    out.push('');
+    for (const s of stages) {
+      const when = s.when ? ` — _${s.when}_` : '';
+      out.push(`#### ${capitalize(s.id)}${when}`);
+      for (const g of s.gates) out.push(gateLine(g));
+      out.push('');
+    }
   }
-  out.push('');
 
   const inlined = inlineContext(policy);
   if (inlined) {
@@ -51,6 +59,16 @@ export function policyToMarkdown(policy: Policy): string {
   }
 
   return out.join('\n').trim() + '\n';
+}
+
+function gateLine(g: NormGate): string {
+  const how =
+    g.kind === 'verify' ? `verified by \`${g.verify}\``
+    : g.kind === 'review' ? 'independent review'
+    : 'human sign-off';
+  const scope = g.given ? ` _(when ${g.given})_` : g.paths?.length ? ` _(when touching ${g.paths.join(', ')})_` : '';
+  const sev = g.severity === 'warn' ? ' _(warn)_' : '';
+  return `- **${g.rule}**${scope} — ${how}${sev}`;
 }
 
 function inlineContext(policy: Policy): string {
@@ -115,6 +133,10 @@ export function compile(policy: Policy): string[] {
   if (targets.copilot) { writeManagedBlock('.github/copilot-instructions.md', md); written.push('.github/copilot-instructions.md'); }
 
   return written;
+}
+
+function capitalize(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 function escapeRe(s: string): string {

@@ -1,45 +1,71 @@
-// The Hallmark policy — one file, `hallmark.yml`, that defines what "done" means
-// for a team and how it is enforced across every coding agent.
+// The Hallmark policy — one file, `hallmark.yml`, that defines a team's software
+// lifecycle in plain English and how each stage is enforced across every coding agent.
 
 export interface Policy {
-  /** Policy schema version. */
+  /** Policy schema version (2 = stages; 1 = flat dod, still supported). */
   version: number;
   /** Team or project name, stamped onto every receipt. */
   team?: string;
-  /** House rules the agent should hold in mind while working. */
+  /** House rules the agent holds while working. */
   principles?: string[];
   /** Concrete conventions (stack, style, hard constraints). */
   conventions?: string[];
-  /** The Definition of Done — the gates every change must clear. */
-  dod: DodItem[];
-  /** How semantic `review: true` items are graded. */
+  /** v2 — the lifecycle: ordered stages, each with gates. */
+  stages?: Stage[];
+  /** v1 — a flat Definition of Done. Still supported; normalized to one stage. */
+  dod?: DodItem[];
+  /** How `review` gates are graded. */
   review?: ReviewConfig;
-  /** Spend limits for a single change. */
+  /** Per-change spend limits. */
   cost?: CostPolicy;
-  /** Shared context and MCP servers to distribute to agents. */
+  /** Shared context and MCP servers distributed to agents. */
   context?: ContextConfig;
   /** Which coding-agent config files `hallmark compile` writes. */
   compile?: CompileTargets;
 }
 
-export interface DodItem {
-  /** Stable, unique identifier (shown on the receipt). */
+/** A phase of the lifecycle — e.g. build, test, review, deploy. */
+export interface Stage {
   id: string;
-  /** Human-readable statement of the requirement. */
-  description: string;
-  /** Shell command; the item passes if it exits 0. Deterministic. */
-  check?: string;
-  /** Requires a semantic pass (a reviewer model, or a human). */
+  /** Plain-English trigger, e.g. "on every change", "before merge", "on merge to main". */
+  when?: string;
+  gates: Gate[];
+}
+
+/** One requirement, written in near-English, bound to a way of checking it. */
+export interface Gate {
+  /** Optional stable id; derived from `rule` if omitted. */
+  id?: string;
+  /** The requirement, as a one-line sentence. This is the source of truth. */
+  rule: string;
+  /** Optional plain-English scope, e.g. "the change touches payments". */
+  given?: string;
+  /** Optional path globs; the gate only runs when the change touches them. */
+  paths?: string[];
+  /** Deterministic check: a shell command that passes on exit 0. */
+  verify?: string;
+  /** Semantic check: an independent reviewer (model or human). */
   review?: boolean;
+  /** Human sign-off: recorded as needs-human until a person attests. */
+  manual?: boolean;
   /** `block` (default) fails the receipt; `warn` is advisory. */
+  severity?: Severity;
+}
+
+/** v1 legacy item. */
+export interface DodItem {
+  id: string;
+  description: string;
+  check?: string;
+  review?: boolean;
   severity?: Severity;
 }
 
 export interface ReviewConfig {
   enabled?: boolean;
-  /** External reviewer command: reads {item, diff, model} JSON on stdin, returns {verdict, detail} JSON. */
+  /** External reviewer command: reads {gate, diff, model} JSON on stdin, returns {verdict, detail} JSON. */
   command?: string;
-  /** Informational hint; set to a different model than the author for an independent cross-model pass. */
+  /** Set to a different model than the author's for an independent cross-model pass. */
   model?: string;
 }
 
@@ -49,9 +75,7 @@ export interface CostPolicy {
 }
 
 export interface ContextConfig {
-  /** Files whose contents are inlined into the compiled agent config. */
   include?: string[];
-  /** MCP servers the team standardizes on. */
   mcp?: McpServer[];
 }
 
@@ -68,20 +92,45 @@ export interface CompileTargets {
 }
 
 export type Severity = 'block' | 'warn';
-export type Verdict = 'pass' | 'fail' | 'needs-human' | 'warn';
+export type GateKind = 'verify' | 'review' | 'manual';
+export type Verdict = 'pass' | 'fail' | 'needs-human' | 'warn' | 'skipped';
+
+/** A gate after normalization — v1 and v2 policies both reduce to these. */
+export interface NormGate {
+  id: string;
+  rule: string;
+  given?: string;
+  paths?: string[];
+  kind: GateKind;
+  verify?: string;
+  severity: Severity;
+  stage: string;
+}
+
+export interface NormStage {
+  id: string;
+  when?: string;
+  gates: NormGate[];
+}
 
 export interface GateResult {
+  stage: string;
   id: string;
-  description: string;
-  kind: 'check' | 'review' | 'cost';
+  rule: string;
+  kind: GateKind | 'cost';
   severity: Severity;
   verdict: Verdict;
   detail?: string;
 }
 
-/** The proof-of-work artifact. A hallmark: certifies a change met the standard. */
+export interface ChangeRef {
+  ref?: string;
+  diff_sha256?: string;
+  files?: number;
+}
+
+/** The proof-of-work artifact: certifies a change met the policy. */
 export interface Receipt {
-  /** Receipt schema version. */
   hallmark: string;
   id: string;
   created_at: string;
@@ -91,12 +140,5 @@ export interface Receipt {
   results: GateResult[];
   cost?: { usd?: number; tokens?: number; cap_usd?: number };
   verdict: 'pass' | 'fail' | 'needs-human';
-  /** SHA-256 over the receipt body — tamper-evidence tying the stamp to this exact change. */
   integrity_sha256: string;
-}
-
-export interface ChangeRef {
-  ref?: string;
-  diff_sha256?: string;
-  files?: number;
 }

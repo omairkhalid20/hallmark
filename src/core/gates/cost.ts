@@ -6,7 +6,7 @@ export function runCostGate(policy: Policy, costUsd?: number, tokens?: number): 
   const capTok = policy.cost?.max_tokens_per_change;
   if (capUsd === undefined && capTok === undefined) return null;
 
-  const base = { id: 'cost', description: 'Change stays within budget', kind: 'cost' as const };
+  const base = { stage: 'budget', id: 'cost', rule: 'Change stays within budget', kind: 'cost' as const };
 
   if (costUsd === undefined && tokens === undefined) {
     return { ...base, severity: 'warn', verdict: 'warn', detail: 'no spend reported — pass --cost <usd>' };
