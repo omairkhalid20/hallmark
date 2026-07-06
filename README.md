@@ -123,11 +123,12 @@ Wire a coding-agent CLI as an independent reviewer and the `HUMAN` gate grades i
 
 Don't want to hand-write YAML? Run `hallmark studio` — a **local, zero-dependency web app** (no cloud, no login, no build step) that reads and writes your `hallmark.yml`:
 
-- A **pipeline board** — stages as lanes, gates as cards you add from a **library** of ready-made checks (auto-detected for your stack).
+- A **numbered lifecycle** — stages laid out top-to-bottom, gates as clean rows you add from a **library** of ready-made checks (auto-detected for your stack).
 - Gates authored by **intent**, not jargon: *"How is this checked? → Automatically / By a reviewer / By a person."*
+- A **slide-over editor** — click any gate to edit it without cluttering the view.
 - **Test this gate** — dry-run a command and watch it go green/red before you commit to it.
 - **Run check** — see a live, stage-grouped **receipt** right in the browser.
-- **Save & sync** writes `hallmark.yml` and your agent config in one step; a live panel previews the exact file.
+- **Save** writes `hallmark.yml` and your agent config in one step; view the exact file anytime.
 
 It's the approachable front door for an EM, developer, or QA — everything compiles down to the same file the CLI runs.
 
@@ -158,7 +159,7 @@ Exits non-zero unless the change earns a passing stamp — one line to gate a me
 
 **Shipped (v0.1 · policy v2):**
 - `hallmark init | compile | check | studio` CLI — TypeScript, ESM, one runtime dependency
-- **Hallmark Studio** — a local visual editor (`hallmark studio`): stage board, gate library, "test this gate," and a live in-browser receipt
+- **Hallmark Studio** — a local visual editor (`hallmark studio`): a numbered lifecycle view, gate library, slide-over editor, "test this gate," and a live in-browser receipt
 - Lifecycle **stages** with plain-English gates: `verify` (command) · `review` (model/human) · `manual` (sign-off)
 - **Path-scoped gates** — heavy checks fire only when relevant files change
 - Compiles into **AGENTS.md · CLAUDE.md · .cursor/rules** (Copilot optional)

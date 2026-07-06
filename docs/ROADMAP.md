@@ -25,7 +25,7 @@ SEE      dashboard: adoption, pass-rates, cost        ← next
 - **Receipts** — tamper-evident (`integrity_sha256`), stage-grouped output, `receipt/0.2` schema. `check` exits non-zero unless a change earns a passing stamp, so one line gates CI.
 - **Cross-model reviewer protocol** — wire any coding-agent CLI as a reviewer; point it at a different model for an independent pass.
 - **Any stack** — gates are shell commands (`pytest`, `go test`, `mvn verify`, …).
-- **Hallmark Studio** (`hallmark studio`) — a local, zero-dependency visual editor: a stage/gate board, a stack-aware gate library, intent-based authoring ("Automatically / By a reviewer / By a person"), a "test this gate" dry-run, a live in-browser receipt, and one-step Save & sync. Reads and writes the same `hallmark.yml`.
+- **Hallmark Studio** (`hallmark studio`) — a local, zero-dependency visual editor: a numbered lifecycle view with a slide-over gate editor, a stack-aware gate library, intent-based authoring ("Automatically / By a reviewer / By a person"), a "test this gate" dry-run, a live in-browser receipt, and one-step Save. Reads and writes the same `hallmark.yml`.
 - **Dogfooded** — Hallmark enforces its own `hallmark.yml`; CI runs `hallmark check` on every PR.
 - **Back-compat** — v1 flat `dod` policies still work.
 
